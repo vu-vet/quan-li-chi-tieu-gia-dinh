@@ -15,6 +15,7 @@
   <div class="brand"><span class="brand-icon">🏠</span><span>Quản lí chi tiêu gia đình</span></div>
   <div id="user-box" class="hidden">
     <span id="user-label"></span>
+    <button id="btn-settings" class="btn btn-ghost" type="button">⚙ Cài đặt</button>
     <button id="btn-logout" class="btn btn-ghost">Đăng xuất</button>
   </div>
 </header>
@@ -32,6 +33,7 @@
       <label>Tên đăng nhập<input id="login-username" required autocomplete="username"></label>
       <label>Mật khẩu<input id="login-password" type="password" required autocomplete="current-password"></label>
       <p class="error" id="login-error"></p>
+      <p class="ok-msg" id="login-ok"></p>
       <button class="btn btn-primary btn-block" type="submit">Đăng nhập</button>
     </form>
 
@@ -48,6 +50,7 @@
   <!-- Main app -->
   <section id="view-app" class="hidden">
 
+   <div id="main-content">
     <div class="month-nav">
       <button id="month-prev" class="btn btn-ghost" aria-label="Tháng trước">‹</button>
       <h2 id="month-label"></h2>
@@ -118,6 +121,14 @@
       <h3>Các khoản trong tháng</h3>
       <div id="tx-list"></div>
     </div>
+   </div><!-- /main-content -->
+
+   <!-- Settings: the sections below live behind the ⚙ Cài đặt button -->
+   <div id="settings-content" class="hidden">
+    <div class="settings-head">
+      <button id="btn-settings-back" class="btn btn-ghost" type="button">‹ Quay lại</button>
+      <h2>Cài đặt / Thiết lập</h2>
+    </div>
 
     <!-- Budgets -->
     <details class="card section" id="section-budgets">
@@ -180,7 +191,11 @@
         <p class="ok-msg" id="pw-ok"></p>
         <button class="btn btn-primary" type="submit">Đổi mật khẩu</button>
       </form>
-      <button id="btn-logout-2" class="btn btn-ghost" type="button">Đăng xuất khỏi máy này</button>
+      <div class="row-btns">
+        <button id="btn-logout-2" class="btn" type="button">Đăng xuất khỏi máy này</button>
+        <button id="btn-switch-account" class="btn" type="button">Đổi tài khoản</button>
+      </div>
+      <p class="muted">“Đổi tài khoản” sẽ đăng xuất tài khoản hiện tại trên máy này rồi mở màn hình đăng nhập, để bạn đăng nhập bằng tài khoản gia đình khác.</p>
     </details>
 
     <!-- Reset -->
@@ -200,6 +215,7 @@
       </div>
       <p class="ok-msg" id="reset-ok"></p>
     </details>
+   </div><!-- /settings-content -->
 
   </section>
 </main>

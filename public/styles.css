@@ -33,7 +33,11 @@ body {
 }
 .brand { font-weight: 700; font-size: 17px; display: flex; gap: 8px; align-items: center; }
 #user-box { display: flex; align-items: center; gap: 8px; font-size: 14px; }
-#btn-logout { color: #fff; }
+#btn-logout, #btn-settings { color: #fff; }
+
+.settings-head { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+.settings-head h2 { margin: 0; font-size: 20px; }
+.settings-head .btn { font-size: 15px; padding: 4px 8px; }
 
 main { max-width: 760px; margin: 0 auto; padding: 14px; }
 .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; }

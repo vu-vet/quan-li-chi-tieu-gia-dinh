@@ -487,6 +487,17 @@ function showApp() {
   $('view-app').classList.remove('hidden');
   $('user-box').classList.remove('hidden');
   $('user-label').textContent = state.user ? state.user.familyName : '';
+  showMain();
+}
+function showMain() {
+  $('main-content').classList.remove('hidden');
+  $('settings-content').classList.add('hidden');
+  window.scrollTo({ top: 0 });
+}
+function showSettings() {
+  $('main-content').classList.add('hidden');
+  $('settings-content').classList.remove('hidden');
+  window.scrollTo({ top: 0 });
 }
 
 async function boot() {
@@ -520,6 +531,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('form-login').addEventListener('submit', async (ev) => {
     ev.preventDefault();
     $('login-error').textContent = '';
+    $('login-ok').textContent = '';
     try {
       const r = await api('/api/login', 'POST', {
         username: $('login-username').value, password: $('login-password').value,
@@ -553,13 +565,25 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  async function logout() {
+  async function logout(switchAccount) {
     await api('/api/logout', 'POST', {}).catch(() => {});
     state.user = null;
     showAuth();
+    // Land on the login tab, ready for the same or a different account.
+    $('tab-login').classList.add('active'); $('tab-register').classList.remove('active');
+    $('form-login').classList.remove('hidden'); $('form-register').classList.add('hidden');
+    $('login-username').value = '';
+    $('login-password').value = '';
+    $('login-error').textContent = '';
+    $('login-ok').textContent = switchAccount
+      ? 'Đã đăng xuất. Bạn có thể đăng nhập bằng tài khoản khác.'
+      : '';
   }
-  $('btn-logout').addEventListener('click', logout);
-  $('btn-logout-2').addEventListener('click', logout);
+  $('btn-logout').addEventListener('click', () => logout(false));
+  $('btn-logout-2').addEventListener('click', () => logout(false));
+  $('btn-switch-account').addEventListener('click', () => logout(true));
+  $('btn-settings').addEventListener('click', showSettings);
+  $('btn-settings-back').addEventListener('click', showMain);
 
   $('form-password').addEventListener('submit', async (ev) => {
     ev.preventDefault();
