@@ -16,6 +16,7 @@ let sel = { category: '', person: '', payment: '' };
 let editingRecId = null;
 let recType = 'expense';
 let deleteArm = false;
+let deferredOpen = false;
 
 const PALETTE = ['#2563eb', '#e11d48', '#f59e0b', '#16a34a', '#9333ea', '#0891b2', '#ea580c', '#65a30d', '#db2777', '#475569', '#0d9488', '#b45309'];
 
@@ -119,8 +120,12 @@ function render() {
   const d = deferredInfo(currentMonth);
   const note = $('deferred-note');
   if (d.total > 0) {
-    const parts = Object.entries(d.per).map(([k, v]) => `${esc(k)}: ${fmt(v)}`).join(' · ');
-    note.innerHTML = `💳 <span class="big">Sẽ thanh toán tháng sau: ${fmt(d.total)}</span><br>${esc(parts)} — các khoản này vẫn tính vào chi của ${esc(monthLabel(currentMonth).toLowerCase())}.`;
+    if (deferredOpen) {
+      const parts = Object.entries(d.per).map(([k, v]) => `${esc(k)}: ${fmt(v)}`).join(' · ');
+      note.innerHTML = `💳 <span class="big">Sẽ thanh toán tháng sau: ${fmt(d.total)}</span><br>${esc(parts)} — các khoản này vẫn tính vào chi của ${esc(monthLabel(currentMonth).toLowerCase())}.<br><span class="muted">Chạm để thu gọn</span>`;
+    } else {
+      note.innerHTML = `💳 <span class="big">Sẽ thanh toán tháng sau: ${fmt(d.total)}</span> <span class="muted">· Chạm để xem chi tiết</span>`;
+    }
     note.classList.remove('hidden');
   } else {
     note.classList.add('hidden');
@@ -195,6 +200,7 @@ function renderDonut() {
 
 function renderTxList() {
   const list = [...txOfMonth(currentMonth)].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : b.id - a.id));
+  $('tx-title').textContent = 'Các khoản trong tháng' + (list.length ? ` (${list.length} khoản)` : '');
   const box = $('tx-list');
   if (!list.length) { box.innerHTML = '<p class="empty">Chưa có khoản nào trong tháng này. Bấm “＋ Thêm khoản” để nhập.</p>'; return; }
   let lastDate = '';
@@ -584,6 +590,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('btn-switch-account').addEventListener('click', () => logout(true));
   $('btn-settings').addEventListener('click', showSettings);
   $('btn-settings-back').addEventListener('click', showMain);
+  $('deferred-note').addEventListener('click', () => { deferredOpen = !deferredOpen; render(); });
 
   $('form-password').addEventListener('submit', async (ev) => {
     ev.preventDefault();

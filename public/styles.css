@@ -89,6 +89,7 @@ input, select, textarea {
 .note-deferred {
   background: #fdf6e0; border: 1px solid #ecd27a; color: #6d5510;
   border-radius: var(--radius); padding: 12px 14px; margin-bottom: 12px; font-size: 14px;
+  cursor: pointer;
 }
 @media (prefers-color-scheme: dark) {
   .note-deferred { background: #33300f; border-color: #6d5510; color: #ecd27a; }
