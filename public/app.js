@@ -17,6 +17,7 @@ let editingRecId = null;
 let recType = 'expense';
 let deleteArm = false;
 let deferredOpen = false;
+let donutCat = null;
 
 const PALETTE = ['#2563eb', '#e11d48', '#f59e0b', '#16a34a', '#9333ea', '#0891b2', '#ea580c', '#65a30d', '#db2777', '#475569', '#0d9488', '#b45309'];
 
@@ -175,18 +176,23 @@ function renderDonut() {
   const entries = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
   const chart = $('donut-chart');
   const legend = $('donut-legend');
+  const detail = $('donut-detail');
+  if (donutCat && !entries.some(([cat]) => cat === donutCat)) donutCat = null;
   if (!entries.length || total === 0) {
     chart.innerHTML = '<p class="muted">Chưa có khoản chi nào trong tháng này.</p>';
     legend.innerHTML = '';
+    detail.classList.add('hidden');
+    detail.innerHTML = '';
     return;
   }
   const r = 70, c = 2 * Math.PI * r;
   let offset = 0;
   const segs = entries.map(([cat, amt], i) => {
     const frac = amt / total;
-    const seg = `<circle cx="90" cy="90" r="${r}" fill="none" stroke="${PALETTE[i % PALETTE.length]}" stroke-width="30"
+    const dim = donutCat && donutCat !== cat ? ' class="donut-seg dim"' : ' class="donut-seg"';
+    const seg = `<circle${dim} data-cat="${esc(cat)}" cx="90" cy="90" r="${r}" fill="none" stroke="${PALETTE[i % PALETTE.length]}" stroke-width="30"
       stroke-dasharray="${(frac * c).toFixed(2)} ${c.toFixed(2)}" stroke-dashoffset="${(-offset * c).toFixed(2)}"
-      transform="rotate(-90 90 90)"><title>${esc(cat)}: ${fmt(amt)}</title></circle>`;
+      transform="rotate(-90 90 90)"><title>${esc(cat)}: ${fmt(amt)} — chạm để xem chi tiết</title></circle>`;
     offset += frac;
     return seg;
   }).join('');
@@ -194,8 +200,42 @@ function renderDonut() {
     <text x="90" y="86" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">Tổng chi</text>
     <text x="90" y="106" text-anchor="middle" font-size="14" fill="currentColor">${fmt(total)}</text></svg>`;
   legend.innerHTML = entries.map(([cat, amt], i) =>
-    `<li><span class="swatch" style="background:${PALETTE[i % PALETTE.length]}"></span>${esc(cat)}
+    `<li data-cat="${esc(cat)}" class="${donutCat === cat ? 'selected' : ''}"><span class="swatch" style="background:${PALETTE[i % PALETTE.length]}"></span>${esc(cat)}
      <span class="amt">${fmt(amt)}</span><span class="pct">${Math.round((amt / total) * 100)}%</span></li>`).join('');
+  const pickCat = (cat) => { donutCat = donutCat === cat ? null : cat; renderDonut(); };
+  chart.querySelectorAll('.donut-seg').forEach((el) => el.addEventListener('click', () => pickCat(el.dataset.cat)));
+  legend.querySelectorAll('li[data-cat]').forEach((el) => el.addEventListener('click', () => pickCat(el.dataset.cat)));
+  renderDonutDetail(detail, total);
+}
+
+function renderDonutDetail(detail, monthTotal) {
+  if (!donutCat) {
+    detail.classList.add('hidden');
+    detail.innerHTML = '';
+    return;
+  }
+  const rows = txOfMonth(currentMonth)
+    .filter((t) => t.type === 'expense' && t.category === donutCat)
+    .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : b.id - a.id));
+  const sum = rows.reduce((s, t) => s + t.amount, 0);
+  const pct = monthTotal > 0 ? Math.round((sum / monthTotal) * 100) : 0;
+  detail.innerHTML =
+    `<div class="donut-detail-head"><b>${esc(donutCat)}</b>
+     <span>${rows.length} khoản · ${fmt(sum)} · ${pct}% tổng chi</span></div>` +
+    rows.map((t) => {
+      const sub = [t.person, t.paymentMethod, t.note].filter(Boolean).map(esc).join(' · ');
+      const badge = t.paymentMethod && settlementOf(t.paymentMethod) === 'next'
+        ? ' <span class="badge">trả tháng sau</span>' : '';
+      return `<div class="tx" data-id="${t.id}">
+        <div class="tx-head"><span class="tx-cat">${esc(t.date)}${badge}</span>
+        <span class="tx-amt out">−${fmt(t.amount)}</span></div>
+        ${sub ? `<div class="tx-sub">${sub}</div>` : ''}</div>`;
+    }).join('') +
+    '<p class="muted donut-detail-hint">Chạm lại vào mục trên biểu đồ hoặc danh sách để đóng chi tiết. Chạm vào một khoản để sửa.</p>';
+  detail.classList.remove('hidden');
+  detail.querySelectorAll('.tx').forEach((el) => {
+    el.addEventListener('click', () => openEntry(state.transactions.find((t) => t.id === Number(el.dataset.id))));
+  });
 }
 
 function renderTxList() {

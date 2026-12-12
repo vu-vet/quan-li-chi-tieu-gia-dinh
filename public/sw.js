@@ -1,5 +1,5 @@
 /* Minimal service worker: cache the app shell; network-first for API. */
-const CACHE = 'chi-tieu-v3';
+const CACHE = 'chi-tieu-v4';
 const SHELL = ['/', '/index.html', '/styles.css', '/app.js', '/manifest.json', '/icon.svg'];
 
 self.addEventListener('install', (event) => {

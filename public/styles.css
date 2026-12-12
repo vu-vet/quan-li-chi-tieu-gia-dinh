@@ -112,7 +112,14 @@ input, select, textarea {
 
 .donut-wrap { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
 .donut-legend { list-style: none; margin: 0; padding: 0; flex: 1; min-width: 200px; }
-.donut-legend li { display: flex; align-items: center; gap: 8px; font-size: 14px; padding: 3px 0; }
+.donut-legend li { display: flex; align-items: center; gap: 8px; font-size: 14px; padding: 5px 6px; cursor: pointer; border-radius: 8px; }
+.donut-legend li.selected { background: var(--bg); font-weight: 700; }
+.donut-seg { cursor: pointer; }
+.donut-seg.dim { opacity: .3; }
+#donut-detail { border-top: 1px solid var(--border); margin-top: 12px; padding-top: 10px; }
+.donut-detail-head { display: flex; justify-content: space-between; gap: 10px; font-size: 15px; margin-bottom: 4px; }
+.donut-detail-head span { color: var(--muted); white-space: nowrap; }
+.donut-detail-hint { font-size: 13px; margin: 8px 0 0; }
 .donut-legend .amt { margin-left: auto; font-weight: 600; white-space: nowrap; }
 .donut-legend .pct { color: var(--muted); white-space: nowrap; }
 .swatch { width: 12px; height: 12px; border-radius: 3px; flex: none; }
