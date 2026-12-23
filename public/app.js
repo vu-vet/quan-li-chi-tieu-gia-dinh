@@ -223,13 +223,11 @@ function renderDonutDetail(detail, monthTotal) {
     `<div class="donut-detail-head"><b>${esc(donutCat)}</b>
      <span>${rows.length} khoản · ${fmt(sum)} · ${pct}% tổng chi</span></div>` +
     rows.map((t) => {
-      const sub = [t.person, t.paymentMethod, t.note].filter(Boolean).map(esc).join(' · ');
-      const badge = t.paymentMethod && settlementOf(t.paymentMethod) === 'next'
-        ? ' <span class="badge">trả tháng sau</span>' : '';
+      const [, mm, dd] = t.date.split('-');
+      const label = `${Number(dd)}/${Number(mm)}` + (t.note ? ` · ${esc(t.note)}` : '');
       return `<div class="tx" data-id="${t.id}">
-        <div class="tx-head"><span class="tx-cat">${esc(t.date)}${badge}</span>
-        <span class="tx-amt out">−${fmt(t.amount)}</span></div>
-        ${sub ? `<div class="tx-sub">${sub}</div>` : ''}</div>`;
+        <div class="tx-head"><span class="tx-cat">${label}</span>
+        <span class="tx-amt out">−${fmt(t.amount)}</span></div></div>`;
     }).join('') +
     '<p class="muted donut-detail-hint">Chạm lại vào mục trên biểu đồ hoặc danh sách để đóng chi tiết. Chạm vào một khoản để sửa.</p>';
   detail.classList.remove('hidden');
